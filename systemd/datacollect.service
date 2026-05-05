@@ -1,0 +1,50 @@
+[Unit]
+Description=Kalshi + crypto market data collector
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=20
+
+[Service]
+Type=simple
+User=datacollect
+Group=datacollect
+WorkingDirectory=/opt/datacollect
+
+# uv lives in the service user's ~/.local/bin
+Environment=HOME=/opt/datacollect
+Environment=PATH=/opt/datacollect/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=PYTHONUNBUFFERED=1
+
+ExecStart=/opt/datacollect/.local/bin/uv run --no-sync python -m src.main
+
+# A graceful shutdown finishes flushing buffers; give us 30s.
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# Always come back if the process dies for any reason.
+Restart=on-failure
+RestartSec=5
+
+# Logs flow into journalctl tagged with the unit name.
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=datacollect
+
+# Hardening.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/datacollect/data /opt/datacollect/logs /opt/datacollect/.cache
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

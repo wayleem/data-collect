@@ -1,0 +1,34 @@
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.pyright/
+.cache/
+
+# Home-dir cruft — /opt/datacollect doubles as the service user's $HOME
+.bash_logout
+.bashrc
+.profile
+.zshrc
+.config/
+.duckdb/
+.local/
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.kalshi.pem
+.ssh/
+
+# Runtime data
+data/
+logs/
+
+# Local scratch
+/tmp_*
+*.ndjson
+*.parquet
